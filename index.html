@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>vision 體驗：用假設題問出你的界線</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --ink: #14213d; --paper: #fffdf8; --cream: #f6f1e7; --sand: #e7dcc7; --gold: #e8a33d;
+    --teal: #1f6f6b; --red: #b4532a; --muted: #5d6676; --night: #0f1b2d;
+  }
+  html, body { margin: 0; }
+  body {
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    background: var(--cream); color: var(--ink); -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 0 16px 48px; }
+  .bar {
+    position: sticky; top: 0; z-index: 20; background: var(--night); color: var(--cream);
+    display: flex; align-items: center; justify-content: space-between; padding: 12px 16px;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+  .brand { font-weight: 900; font-size: 18px; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+  .brand svg { width: 22px; height: 22px; }
+  .bar small { font-size: 12px; opacity: .75; }
+
+  .eyebrow { margin: 20px 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 3px; color: #9a5b00; }
+  h1 { margin: 0; font-size: 24px; line-height: 1.35; font-weight: 900; }
+  h2 { margin: 0 0 10px; font-size: 19px; font-weight: 900; }
+  .lead { margin: 10px 0 0; font-size: 15px; line-height: 1.7; color: var(--muted); }
+  .card, .doc { scroll-margin-top: 64px; }
+  .card { background: var(--paper); border-radius: 18px; padding: 18px 16px; margin-top: 18px; box-shadow: 0 4px 14px rgba(20,33,61,.07); }
+  .step { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--teal); margin: 0 0 6px; }
+
+  .doc { border: 2px solid var(--ink); border-radius: 12px; padding: 14px; background: #fff; }
+  .doc-head { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 16px; margin-bottom: 8px; }
+  .doc-head svg { width: 28px; height: 28px; flex: none; }
+  .doc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.55; }
+  .doc li b { display: inline-block; min-width: 4.5em; color: var(--teal); }
+  .doc li.new { background: #fff4dd; border-radius: 8px; padding: 6px 8px; animation: glow 1.2s ease-out; }
+  .doc li.new .tag { font-size: 11px; font-weight: 700; color: #9a5b00; margin-left: 4px; }
+  @keyframes glow { from { background: #ffd98f; } }
+
+  .dots { display: flex; gap: 6px; margin: 4px 0 12px; }
+  .dots span { flex: 1; height: 6px; border-radius: 3px; background: var(--sand); }
+  .dots span.done { background: var(--teal); }
+  .dots span.now { background: var(--gold); }
+
+  .proposal { font-size: 18px; font-weight: 900; line-height: 1.5; margin: 0 0 12px; }
+  .why { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .why div { border-radius: 12px; padding: 10px; font-size: 14px; line-height: 1.55; }
+  .why .yes { background: #e3f0ee; } .why .no { background: #f6e4dc; }
+  .why b { display: block; font-size: 12px; letter-spacing: 1px; margin-bottom: 2px; }
+  .why .yes b { color: var(--teal); } .why .no b { color: var(--red); }
+
+  .verdicts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .verdicts button { border: 2px solid var(--sand); background: #fff; border-radius: 12px; padding: 12px 4px; font-size: 15px; font-weight: 700; font-family: inherit; color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .verdicts button .ic { width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; }
+  .verdicts .v-in .ic { background: var(--teal); } .verdicts .v-off .ic { background: var(--red); } .verdicts .v-cond .ic { background: var(--gold); color: var(--ink); }
+  .verdicts button.sel { border-color: var(--ink); background: #fff7e8; }
+
+  label.small { display: block; font-size: 14px; font-weight: 700; margin: 16px 0 6px; }
+  textarea { width: 100%; min-height: 80px; border: 2px solid var(--sand); border-radius: 12px; padding: 10px; font-size: 16px; font-family: inherit; resize: vertical; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chips button { border: 1px solid var(--sand); background: #fff7e8; border-radius: 99px; padding: 6px 12px; font-size: 14px; font-family: inherit; color: var(--ink); }
+  .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+
+  .btn { border: 0; border-radius: 12px; font-size: 16px; font-weight: 700; padding: 14px 18px; font-family: inherit; width: 100%; margin-top: 16px; }
+  .btn-dark { background: var(--night); color: #fff; }
+  .btn-gold { background: var(--gold); color: var(--night); }
+
+  .judge { display: flex; flex-direction: column; gap: 10px; }
+  .judge .item { border-radius: 14px; padding: 12px 14px; background: #fff; border: 2px solid var(--sand); }
+  .judge .item p { margin: 0; font-size: 15px; line-height: 1.6; }
+  .judge .new-p { font-weight: 900; }
+  .pill { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 99px; padding: 2px 10px; margin: 6px 0 4px; color: #fff; }
+  .pill.in { background: var(--teal); } .pill.off { background: var(--red); } .pill.cond { background: var(--gold); color: var(--night); }
+  .judge .src { font-size: 13px; color: var(--muted); }
+  .hidden { display: none; }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--teal); color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 14px; z-index: 35; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+  .closing { font-size: 15px; line-height: 1.7; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z" fill="#E8A33D"/></svg>
+    vision
+  </div>
+  <small>願景體驗版</small>
+</header>
+
+<div class="wrap">
+  <p class="eyebrow">晨光早餐店 · 點餐 App</p>
+  <h1>用假設題，<br>問出你真正的界線</h1>
+  <p class="lead">你是這家早餐店 App 的老闆。AI 讀完專案，先寫了一份願景草稿，接著出了 4 道假設題問你。回答完，看看 AI 學到了什麼。</p>
+
+  <section class="card">
+    <p class="step">第一步 · AI 寫的草稿</p>
+    <div class="doc" id="doc">
+      <div class="doc-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z" fill="#E8A33D"/></svg>
+        晨光早餐 App 願景
+      </div>
+      <ul id="docList">
+        <li><b>為誰存在</b>趕時間的上班族和學生</li>
+        <li><b>堅持</b>打開 App 到點完，不超過三步</li>
+        <li><b>拒絕</b>變成什麼都賣的外送平台</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" id="quiz">
+    <p class="step" id="qStep">第二步 · 假設題 1 / 4</p>
+    <div class="dots" id="dots"></div>
+    <p class="proposal" id="qText"></p>
+    <div class="why">
+      <div class="yes"><b>可能該收</b><span id="qYes"></span></div>
+      <div class="no"><b>可能不該收</b><span id="qNo"></span></div>
+    </div>
+    <div class="verdicts" id="verdicts">
+      <button type="button" class="v-in" data-v="in"><span class="ic">✓</span>符合</button>
+      <button type="button" class="v-off" data-v="off"><span class="ic">✕</span>不符合</button>
+      <button type="button" class="v-cond" data-v="cond"><span class="ic">～</span>有條件</button>
+    </div>
+    <label class="small" for="reason">為什麼？寫一句理由</label>
+    <textarea id="reason" placeholder="理由比答案重要，AI 學的是你的理由"></textarea>
+    <div class="chips" id="chips"></div>
+    <button type="button" class="btn btn-dark" id="record">記下這一題</button>
+  </section>
+
+  <section class="card hidden" id="result">
+    <p class="step">第三步 · 你的判斷寫進了願景</p>
+    <p class="lead" style="margin-top:0">上面的願景文件多了幾條，黃色的就是你剛剛的回答。</p>
+  </section>
+
+  <section class="card hidden" id="test">
+    <p class="step">驗收 · AI 現在自己判斷新提案</p>
+    <h2>之後有人提出新的修改，AI 不用再問你</h2>
+    <div class="judge" id="judge"></div>
+    <p class="closing">這就是 vision 的用意：你不必每次都在場。AI 遇到岔路時，會回頭對照你寫下的原則和理由，自己選對方向，不合方向的修改直接擋下。</p>
+    <button type="button" class="btn btn-gold" id="again">再玩一次</button>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var Q = [
+    {
+      topic: '會員集點', text: '如果有人提議：加入會員集點，集滿 10 點送一杯奶茶。',
+      yes: '熟客會更常回來', no: '要先註冊，點餐多了一步',
+      chips: ['熟客會更常回來', '註冊太麻煩，會拖慢點餐', '不用註冊、自動集點才可以'],
+      future: '生日當天自動送 2 點'
+    },
+    {
+      topic: '首頁大圖輪播', text: '如果有人提議：首頁最上面放今日特價的大圖輪播。',
+      yes: '老闆想推新品', no: '熟客要往下滑才找得到「再點一次」',
+      chips: ['新品需要被看見', '會擋住最常用的按鈕', '放在「再點一次」下面才可以'],
+      future: '首頁最上面加一段新品影片'
+    },
+    {
+      topic: '外送到辦公室', text: '如果有人提議：開放外送到附近的辦公室。',
+      yes: '可以多賺一筆', no: '店裡只有兩個人，忙不過來',
+      chips: ['生意可以做大', '人手不夠，品質會變差', '只在上午 10 點後才可以'],
+      future: '和外送平台串接，全區都送'
+    },
+    {
+      topic: '客製化選項', text: '如果有人提議：讓客人自己選少冰、加蛋、換醬。',
+      yes: '客人想要', no: '選項一多，點餐變慢',
+      chips: ['客人會更滿意', '選項太多，三步點不完', '最多三個常用選項才可以'],
+      future: '加入 20 種配料自由搭配'
+    }
+  ];
+  var LABEL = { in: '符合', off: '不符合', cond: '有條件' };
+  var answers = [];
+  var idx = 0;
+  var pick = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  }
+
+  function show() {
+    var q = Q[idx];
+    $('qStep').textContent = '第二步 · 假設題 ' + (idx + 1) + ' / ' + Q.length;
+    $('qText').textContent = q.text;
+    $('qYes').textContent = q.yes;
+    $('qNo').textContent = q.no;
+    $('reason').value = '';
+    pick = null;
+    document.querySelectorAll('#verdicts button').forEach(function (b) { b.classList.remove('sel'); });
+    var dots = $('dots'); dots.innerHTML = '';
+    Q.forEach(function (_, i) { var s = document.createElement('span'); if (i < idx) s.className = 'done'; else if (i === idx) s.className = 'now'; dots.appendChild(s); });
+    var chips = $('chips'); chips.innerHTML = '';
+    q.chips.forEach(function (c) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = c;
+      b.addEventListener('click', function () { $('reason').value = c; });
+      chips.appendChild(b);
+    });
+  }
+
+  $('verdicts').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    pick = b.getAttribute('data-v');
+    document.querySelectorAll('#verdicts button').forEach(function (x) { x.classList.toggle('sel', x === b); });
+  });
+
+  function addLine(a, n) {
+    var li = document.createElement('li'); li.className = 'new';
+    var head = a.v === 'in' ? '可以做' : a.v === 'off' ? '不做' : '有條件';
+    var b = document.createElement('b'); b.textContent = head; li.appendChild(b);
+    li.appendChild(document.createTextNode(a.topic + (a.v === 'cond' ? '。條件：' : '。理由：') + a.reason));
+    var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = '第 ' + n + ' 條'; li.appendChild(tag);
+    $('docList').appendChild(li);
+  }
+
+  $('record').addEventListener('click', function () {
+    if (!pick) { toast('先選：符合、不符合，或有條件'); return; }
+    var reason = $('reason').value.trim();
+    if (!reason) { toast('寫一句理由，理由比答案重要'); $('reason').focus(); return; }
+    var a = { topic: Q[idx].topic, v: pick, reason: reason, future: Q[idx].future };
+    answers.push(a);
+    addLine(a, 3 + answers.length);
+    idx += 1;
+    if (idx < Q.length) {
+      show(); toast('已寫進願景');
+      $('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      finish();
+    }
+  });
+
+  function finish() {
+    $('quiz').classList.add('hidden');
+    $('result').classList.remove('hidden');
+    var judge = $('judge'); judge.innerHTML = '';
+    answers.forEach(function (a, i) {
+      var item = document.createElement('div'); item.className = 'item';
+      var p1 = document.createElement('p'); p1.className = 'new-p'; p1.textContent = '新提案：' + a.future; item.appendChild(p1);
+      var pill = document.createElement('span');
+      pill.className = 'pill ' + a.v;
+      pill.textContent = a.v === 'in' ? 'AI 收下' : a.v === 'off' ? 'AI 擋下' : 'AI 先確認條件';
+      item.appendChild(pill);
+      var p2 = document.createElement('p'); p2.className = 'src';
+      p2.textContent = '依據願景第 ' + (4 + i) + ' 條：你對「' + a.topic + '」的判斷是' + LABEL[a.v] + (a.v === 'cond' ? '，條件是「' : '，理由是「') + a.reason + '」';
+      item.appendChild(p2);
+      judge.appendChild(item);
+    });
+    $('test').classList.remove('hidden');
+    $('doc').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast('4 題答完，願景更新了');
+  }
+
+  $('again').addEventListener('click', function () {
+    answers = []; idx = 0;
+    document.querySelectorAll('#docList li.new').forEach(function (li) { li.remove(); });
+    $('quiz').classList.remove('hidden');
+    $('result').classList.add('hidden');
+    $('test').classList.add('hidden');
+    show(); window.scrollTo(0, 0);
+  });
+
+  show();
+})();
+</script>
+</body>
+</html>
